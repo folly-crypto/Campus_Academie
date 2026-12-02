@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="fr" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusAcadémie — Espace Formation Privé</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" type="image/png" href="logo1.png.webp" />
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                500: "#f59e0b",
+                600: "#d97706",
+              },
+              darkbg: "#0f172a",
+              cardbg: "#1e293b",
+            },
+          },
+        },
+      };
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body
+    class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-900"
+  >
+    <!-- Conteneur des notifications Toast dynamiques -->
+    <div
+      id="toastContainer"
+      class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"
+    ></div>
+
+    <!-- Header Navigation -->
+    <header
+      class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"
+      >
+        <div class="flex items-center space-x-3 group cursor-pointer">
+          <img
+            src="logo1.png.webp"
+            alt="Logo CampusAcadémie"
+            class="w-10 h-10 rounded-xl object-cover shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform duration-300 border border-amber-500/30"
+          />
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span
+                class="text-xl font-black tracking-tight text-white group-hover:text-amber-400 transition-colors"
+              >
+                Campus<span class="text-amber-500">Académie</span>
+              </span>
+              <span
+                class="bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider"
+                >PRO</span
+              >
+            </div>
+            <span
+              class="block text-[10px] font-semibold text-slate-400 tracking-widest uppercase"
+              >Espace Étudiant Développeur</span
+            >
+          </div>
+        </div>
+
+        <!-- Header Action Controls -->
+        <div class="flex items-center space-x-3">
+          <button
+            id="adminNavBtn"
+            onclick="openAdminModal()"
+            class="hidden bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold transition items-center gap-1.5"
+          >
+            <i class="fa-solid fa-user-shield text-amber-400"></i>
+            <span class="hidden sm:inline">Administration</span>
+          </button>
+
+          <div
+            id="userInfoBadge"
+            class="hidden items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-lg text-xs text-amber-400 font-semibold"
+          >
+            <i class="fa-solid fa-user-check"></i>
+            <span id="userNameDisplay">Étudiant</span>
+            <button
+              onclick="logout()"
+              class="ml-2 text-slate-400 hover:text-red-400 transition"
+              title="Déconnexion"
+            >
+              <i class="fa-solid fa-power-off"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- App Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- SECTION 1: AUTHENTICATION LOCKER SCREEN -->
+      <section
+        id="authSection"
+        class="w-full max-w-6xl mx-auto my-6 md:my-12 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center animate-card"
+      >
+        <!-- COLONNE GAUCHE : Présentation -->
+        <div class="md:col-span-6 lg:col-span-7 space-y-6 text-left">
+          <div
+            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold uppercase tracking-wider"
+          >
+            <i class="fa-solid fa-code"></i>
+            <span>Formation Développement Web Structurée</span>
+          </div>
+
+          <h2
+            class="text-3xl sm:text-4xl font-extrabold text-white leading-tight"
+          >
+            Maîtrise le Développement Web avec une
+            <span class="text-amber-400">méthode claire</span>, étape par étape.
+          </h2>
+
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            Fini les heures perdues à chercher des tutoriels éparpillés sans fil
+            conducteur.
+            <strong class="text-white">CampusAcadémie</strong> réunit dans un
+            espace privé tout ce dont tu as besoin pour progresser rapidement :
+            cours vidéo ciblés, supports PDF, prise de notes et certificat.
+          </p>
+
+          <ul class="space-y-3.5 pt-1">
+            <li class="flex items-start gap-3">
+              <div
+                class="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs"
+              >
+                <i class="fa-solid fa-check"></i>
+              </div>
+              <span class="text-slate-300 text-sm sm:text-base">
+                <strong class="text-white">Parcours 100 % guidé :</strong> des
+                modules organisés dans l'ordre exact pour coder sans blocage.
+              </span>
+            </li>
+            <li class="flex items-start gap-3">
+              <div
+                class="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs"
+              >
+                <i class="fa-solid fa-check"></i>
+              </div>
+              <span class="text-slate-300 text-sm sm:text-base">
+                <strong class="text-white"
+                  >Fiches PDF & carnet de notes :</strong
+                >
+                révise efficacement avec les supports et tes notes sauvegardées.
+              </span>
+            </li>
+            <li class="flex items-start gap-3">
+              <div
+                class="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs"
+              >
+                <i class="fa-solid fa-check"></i>
+              </div>
+              <span class="text-slate-300 text-sm sm:text-base">
+                <strong class="text-white"
+                  >Attestation de réussite nominative :</strong
+                >
+                débloque ton certificat dès que tu valides tous tes modules.
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- COLONNE DROITE : Connexion -->
+        <div class="md:col-span-6 lg:col-span-5 w-full min-w-0">
+          <div
+            class="relative overflow-hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6"
+          >
+            <div
+              class="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"
+            ></div>
+
+            <div class="text-center space-y-2">
+              <div
+                class="inline-flex p-3 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20 mb-2"
+              >
+                <i class="fa-solid fa-lock text-2xl"></i>
+              </div>
+              <h1 class="text-2xl font-extrabold text-white">
+                Accès Privé à la Formation
+              </h1>
+              <p class="text-slate-400 text-xs leading-relaxed">
+                Saisissez votre code d'accès personnel fourni lors de votre
+                achat pour déverrouiller vos modules de cours.
+              </p>
+            </div>
+
+            <!-- Access Code Form -->
+            <form onsubmit="handleAccessAuth(event)" class="space-y-4">
+              <div>
+                <label
+                  for="accessCodeInput"
+                  class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2"
+                >
+                  Clé d'Accès Personnelle
+                </label>
+                <div class="relative">
+                  <input
+                    type="text"
+                    id="accessCodeInput"
+                    required
+                    placeholder="Ex: WEB-2026-X9Y2"
+                    class="w-full bg-slate-800 text-slate-100 placeholder-slate-500 px-4 py-3 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 font-mono text-sm tracking-wider uppercase transition"
+                  />
+                  <i
+                    class="fa-solid fa-key absolute right-3.5 top-3.5 text-slate-500 text-sm"
+                  ></i>
+                </div>
+                <p
+                  id="authErrorMessage"
+                  class="text-xs text-red-400 mt-2 hidden flex items-center gap-1"
+                >
+                  <i class="fa-solid fa-circle-exclamation"></i>
+                  <span>Code invalide ou expiré !</span>
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                id="unlockSubmitBtn"
+                class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-lg shadow-amber-500/20 transition flex items-center justify-center space-x-2 text-sm"
+              >
+                <i class="fa-solid fa-unlock"></i>
+                <span>Déverrouiller mes Cours</span>
+              </button>
+            </form>
+
+            <!-- Connexion Administrateur Sécurisée -->
+            <div class="pt-4 border-t border-slate-800">
+              <button
+                type="button"
+                onclick="toggleAdminLoginForm()"
+                class="w-full text-center text-[11px] text-slate-500 hover:text-amber-400 transition flex items-center justify-center gap-1.5"
+              >
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Accès Administrateur (Email & Mot de passe)</span>
+              </button>
+
+              <form
+                id="adminLoginForm"
+                onsubmit="handleAdminEmailAuth(event)"
+                class="hidden mt-4 space-y-3 bg-slate-950/60 p-4 rounded-xl border border-slate-800"
+              >
+                <input
+                  type="email"
+                  id="adminEmailInput"
+                  required
+                  placeholder="Email administrateur"
+                  class="w-full bg-slate-800 text-slate-100 placeholder-slate-500 px-3 py-2 rounded-lg border border-slate-700 text-xs focus:outline-none focus:border-amber-500"
+                />
+                <input
+                  type="password"
+                  id="adminPasswordInput"
+                  required
+                  placeholder="Mot de passe"
+                  class="w-full bg-slate-800 text-slate-100 placeholder-slate-500 px-3 py-2 rounded-lg border border-slate-700 text-xs focus:outline-none focus:border-amber-500"
+                />
+                <p id="adminAuthError" class="text-[11px] text-red-400 hidden">
+                  Identifiants administrateur incorrects.
+                </p>
+                <button
+                  type="submit"
+                  class="w-full bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-400 border border-amber-500/30 font-bold py-2 rounded-lg text-xs transition"
+                >
+                  Connexion Admin
+                </button>
+              </form>
+            </div>
+
+            <div class="pt-4 border-t border-slate-800 text-center">
+              <p class="text-xs text-slate-500">Pas encore de code d'accès ?</p>
+              <a
+                href="https://wa.me/22873076732?text=Bonjour%20!%20Je%20souhaite%20acheter%20la%20formation%20Web%20Dev."
+                target="_blank"
+                class="inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:underline font-semibold mt-1"
+              >
+                <i class="fa-brands fa-whatsapp"></i> Commander votre accès
+                direct via WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: LEARNING DASHBOARD -->
+      <section id="dashboardSection" class="hidden space-y-8 animate-card">
+        <!-- Welcome Banner -->
+        <div
+          class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl"
+        >
+          <div class="space-y-2 text-center md:text-left">
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+              <span
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold"
+              >
+                <i class="fa-solid fa-shield-halved"></i> Licence Active & Protégée
+              </span>
+              <span
+                id="studentRankBadge"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-semibold"
+              >
+                <i class="fa-solid fa-seedling"></i> Débutant Motivé
+              </span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">
+              Prêt à maîtriser le code, <span id="welcomeStudentFirstName" class="text-amber-400">Étudiant</span> ?
+            </h2>
+            <p class="text-slate-400 text-sm max-w-xl">
+              Accédez à l'ensemble de vos ressources vidéo, fiches PDF, carnet de notes personnel et débloquez votre attestation.
+            </p>
+          </div>
+          <div
+            class="bg-slate-950/80 p-4 rounded-xl border border-slate-800 text-center min-w-[190px]"
+          >
+            <span class="text-xs text-slate-400 block font-medium"
+              >Titulaire de la Licence</span
+            >
+            <span
+              id="licenseOwner"
+              class="text-amber-400 font-bold text-sm block mt-0.5"
+              >...</span
+            >
+            <span
+              id="licenseID"
+              class="text-[10px] text-slate-500 font-mono block mt-1"
+              >ID: ...</span
+            >
+          </div>
+        </div>
+
+        <!-- Barre de Progression Globale + Bouton Certificat -->
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4"
+        >
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span
+                class="text-xs font-bold text-slate-300 flex items-center gap-2"
+              >
+                <i class="fa-solid fa-chart-line text-amber-500"></i>
+                Ma progression globale
+              </span>
+              <span
+                id="progressText"
+                class="text-xs font-mono font-bold text-amber-400"
+                >0% (0/0 module)</span
+              >
+            </div>
+
+            <!-- Bouton Certificat (Apparaît à 100%) -->
+            <button
+              id="openCertificateBtn"
+              onclick="openCertificateModal()"
+              class="hidden bg-gradient-to-r from-amber-500 to-emerald-500 hover:opacity-95 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs transition flex items-center gap-2 shadow-lg shadow-amber-500/20"
+            >
+              <i class="fa-solid fa-award"></i>
+              <span>Télécharger mon Certificat Officiel</span>
+            </button>
+          </div>
+
+          <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
+            <div
+              id="progressBarFill"
+              class="bg-gradient-to-r from-amber-500 to-emerald-400 h-full rounded-full transition-all duration-700"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Course Grid -->
+        <div class="space-y-4">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-layer-group text-amber-500"></i> Vos
+              Formations Disponibles
+              <span
+                id="courseCount"
+                class="text-xs text-slate-400 font-medium ml-2"
+                >(0)</span
+              >
+            </h3>
+
+            <!-- Barre de recherche & Filtre -->
+            <div class="flex flex-col sm:flex-row gap-2">
+              <div class="relative">
+                <input
+                  type="text"
+                  id="searchCourseInput"
+                  oninput="loadCourses()"
+                  placeholder="Rechercher un cours..."
+                  class="w-full sm:w-56 bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                />
+                <i
+                  class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"
+                ></i>
+              </div>
+
+              <select
+                id="filterCategorySelect"
+                onchange="loadCourses()"
+                class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+              >
+                <option value="ALL">Toutes les catégories</option>
+                <option value="Développement Web">Développement Web</option>
+                <option value="Programmation C">Programmation C</option>
+                <option value="Design & UI/UX">Design & UI/UX</option>
+                <option value="Réseaux & Système">Réseaux & Système</option>
+              </select>
+            </div>
+          </div>
+
+          <div
+            id="coursesContainer"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
+            <!-- Dynamic Course Cards Loaded via JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL 1: COURSE READER & VIDEO PLAYER -->
+    <div
+      id="courseViewerModal"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 hidden"
+    >
+      <div
+        class="absolute inset-0 bg-slate-950/90 backdrop-blur-md"
+        onclick="closeCourseViewer()"
+      ></div>
+      <div
+        class="relative bg-slate-900 border border-slate-800 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl text-slate-100 z-10 animate-card"
+      >
+        <!-- Modal Header -->
+        <div
+          class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/50"
+        >
+          <div class="flex items-center space-x-3">
+            <span
+              class="p-2 bg-amber-500/10 text-amber-400 rounded-lg text-sm border border-amber-500/20"
+            >
+              <i class="fa-solid fa-play"></i>
+            </span>
+            <div>
+              <h3
+                id="modalCourseTitle"
+                class="font-bold text-white text-base sm:text-lg"
+              >
+                Titre du Cours
+              </h3>
+              <span
+                id="modalCourseCategory"
+                class="text-xs text-amber-400 font-semibold"
+                >Catégorie</span
+              >
+            </div>
+          </div>
+          <button
+            onclick="closeCourseViewer()"
+            class="text-slate-400 hover:text-white transition p-2"
+          >
+            <i class="fa-solid fa-xmark text-xl"></i>
+          </button>
+        </div>
+
+        <!-- Modal Content Body -->
+        <div
+          class="p-4 sm:p-6 overflow-y-auto space-y-6 custom-scrollbar flex-1"
+        >
+          <!-- Video / Media Player Container -->
+          <div
+            id="videoContainer"
+            class="w-full bg-black rounded-xl overflow-hidden aspect-video relative shadow-inner border border-slate-800 flex items-center justify-center"
+          ></div>
+
+          <!-- Watermark Anti-Piracy Warning Banner -->
+          <div
+            class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3.5 flex items-center justify-between text-xs text-amber-300"
+          >
+            <span class="flex items-center gap-2">
+              <i class="fa-solid fa-user-lock"></i>
+              <span
+                >Accès nominatif enregistré pour :
+                <strong id="watermarkUser">Étudiant</strong></span
+              >
+            </span>
+            <span class="text-[10px] text-amber-400/70 font-mono"
+              >Anti-Rip Protection Active</span
+            >
+          </div>
+
+          <!-- Course Description & Resources -->
+          <div class="space-y-4">
+            <h4 class="font-bold text-white text-sm">
+              À propos de ce module :
+            </h4>
+            <p
+              id="modalCourseDesc"
+              class="text-xs text-slate-300 leading-relaxed"
+            >
+              Description...
+            </p>
+
+            <!-- Protected PDF / Download Link -->
+            <div
+              class="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4"
+            >
+              <div class="flex items-center space-x-3">
+                <i class="fa-solid fa-file-pdf text-red-400 text-2xl"></i>
+                <div>
+                  <span class="text-xs font-bold text-white block"
+                    >Support de Cours PDF & Exercices</span
+                  >
+                  <span class="text-[10px] text-slate-400"
+                    >Document réservé à votre usage</span
+                  >
+                </div>
+              </div>
+              <a
+                id="modalPdfBtn"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2"
+              >
+                <i class="fa-solid fa-download text-amber-400"></i>
+                <span>Consulter le PDF</span>
+              </a>
+            </div>
+
+            <!-- Bouton de validation du module -->
+            <div class="pt-2">
+              <button
+                type="button"
+                id="toggleCompleteBtn"
+                onclick="toggleCourseCompletion()"
+                class="w-full py-2.5 px-4 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-2 bg-slate-800 border-slate-700 text-slate-200 hover:border-emerald-500"
+              >
+                <i class="fa-regular fa-circle-check"></i>
+                <span>Marquer ce module comme terminé</span>
+              </button>
+            </div>
+
+            <!-- NOUVEAU : Carnet de Notes Personnel Synchronisé -->
+            <div class="pt-5 border-t border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4
+                  class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2"
+                >
+                  <i class="fa-solid fa-pen-to-square text-amber-500"></i>
+                  Mes Notes Personnelles (Privées)
+                </h4>
+                <span id="noteSaveStatus" class="text-[10px] text-slate-500 italic"
+                  >Synchronisé avec votre clé</span
+                >
+              </div>
+              <textarea
+                id="studentPersonalNote"
+                rows="3"
+                placeholder="Écris ici tes résumés, astuces ou bouts de code à retenir pour ce cours..."
+                class="w-full bg-slate-950/70 text-slate-100 placeholder-slate-500 p-3 rounded-xl border border-slate-700/80 text-xs focus:outline-none focus:border-amber-500"
+              ></textarea>
+              <div class="flex justify-end">
+                <button
+                  type="button"
+                  onclick="saveStudentNote()"
+                  class="bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-400 border border-amber-500/30 font-bold px-3.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5"
+                >
+                  <i class="fa-solid fa-floppy-disk"></i>
+                  <span>Enregistrer ma note</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Espace Questions & Commentaires -->
+            <div class="pt-5 border-t border-slate-800 space-y-4">
+              <h4
+                class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2"
+              >
+                <i class="fa-solid fa-comments text-amber-500"></i>
+                Questions & Entraide sur ce module
+              </h4>
+
+              <form onsubmit="handleAddComment(event)" class="flex gap-2">
+                <input
+                  type="text"
+                  id="newCommentInput"
+                  required
+                  placeholder="Poser une question ou laisser une remarque..."
+                  class="flex-1 bg-slate-800 text-slate-100 placeholder-slate-500 px-3.5 py-2.5 rounded-xl border border-slate-700 text-xs focus:outline-none focus:border-amber-500"
+                />
+                <button
+                  type="submit"
+                  class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs transition shrink-0"
+                >
+                  Envoyer
+                </button>
+              </form>
+
+              <div
+                id="courseCommentsList"
+                class="space-y-2.5 max-h-56 overflow-y-auto pr-1"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 2: ADMIN PANEL -->
+    <div
+      id="adminModal"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"
+        onclick="closeAdminModal()"
+      ></div>
+      <div
+        class="relative bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-5 text-slate-100 shadow-2xl z-10 max-h-[90vh] overflow-y-auto custom-scrollbar animate-card"
+      >
+        <div
+          class="flex items-center justify-between border-b border-slate-800 pb-4"
+        >
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-amber-500"></i> Panneau
+            Administrateur
+          </h3>
+          <button
+            onclick="closeAdminModal()"
+            class="text-slate-400 hover:text-white transition"
+          >
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Compteurs rapides Admin -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+            <span class="text-[10px] text-slate-400 uppercase block">Formations</span>
+            <span id="adminTotalCoursesStat" class="text-lg font-black text-amber-400">0</span>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+            <span class="text-[10px] text-slate-400 uppercase block">Clés Étudiantes</span>
+            <span id="adminTotalKeysStat" class="text-lg font-black text-emerald-400">0</span>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex border-b border-slate-800 space-x-4">
+          <button
+            onclick="switchAdminTab('course')"
+            id="tabBtnCourse"
+            class="pb-2 text-xs font-bold text-amber-500 border-b-2 border-amber-500 transition"
+          >
+            + Ajouter une Formation
+          </button>
+          <button
+            onclick="switchAdminTab('key')"
+            id="tabBtnKey"
+            class="pb-2 text-xs font-bold text-slate-400 hover:text-white transition"
+          >
+            + Générer un Code d'Accès
+          </button>
+        </div>
+
+        <!-- TAB 1: FORM TO ADD NEW COURSE -->
+        <div id="adminCourseSection" class="space-y-4">
+          <form
+            id="addCourseForm"
+            onsubmit="handleAddCourse(event)"
+            class="space-y-3.5"
+          >
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1"
+                >Titre de la Formation</label
+              >
+              <input
+                type="text"
+                id="newCourseTitle"
+                required
+                placeholder="Ex: Masterclass HTML/CSS Flexbox & Grid"
+                class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1"
+                >Catégorie</label
+              >
+              <select
+                id="newCourseCategory"
+                class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+              >
+                <option value="Développement Web">Développement Web</option>
+                <option value="Programmation C">Programmation C</option>
+                <option value="Design & UI/UX">Design & UI/UX</option>
+                <option value="Réseaux & Système">Réseaux & Système</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1"
+                >Lien de la Vidéo (YouTube / Embed)</label
+              >
+              <input
+                type="url"
+                id="newCourseVideo"
+                required
+                placeholder="Ex: https://www.youtube.com/watch?v=..."
+                class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1"
+                >Lien du PDF / Support</label
+              >
+              <input
+                type="url"
+                id="newCoursePdf"
+                required
+                placeholder="Ex: https://example.com/cours.pdf"
+                class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1"
+                >Description courte</label
+              >
+              <textarea
+                id="newCourseDesc"
+                required
+                rows="3"
+                placeholder="Présentez les objectifs du cours..."
+                class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-xl text-xs transition"
+            >
+              Publier la Formation
+            </button>
+          </form>
+
+          <div class="pt-4 border-t border-slate-800 space-y-2">
+            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+              Cours publiés
+            </h4>
+            <div
+              id="adminCoursesList"
+              class="space-y-2 max-h-40 overflow-y-auto custom-scrollbar pr-1"
+            ></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: GENERATE NEW ACCESS KEY -->
+        <div id="adminKeySection" class="space-y-4 hidden">
+          <form
+            id="addKeyForm"
+            onsubmit="handleAddKey(event)"
+            class="space-y-3.5"
+          >
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1"
+                >Nom de l'Étudiant Acheteur</label
+              >
+              <input
+                type="text"
+                id="newKeyName"
+                required
+                placeholder="Ex: Jean Kouassi"
+                class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1"
+                >Code d'Accès Personnalisé</label
+              >
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  id="newKeyCode"
+                  required
+                  placeholder="Ex: KOUASSI-2026"
+                  class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 uppercase font-mono focus:outline-none focus:border-amber-500"
+                />
+                <button
+                  type="button"
+                  onclick="generateRandomKey()"
+                  class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 px-3 py-2 rounded-xl text-xs font-bold"
+                >
+                  Auto
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs transition"
+            >
+              Valider le Nouveau Code
+            </button>
+          </form>
+
+          <div class="pt-4 border-t border-slate-800 space-y-2">
+            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+              Clés d'accès enregistrées
+            </h4>
+            <div
+              id="adminKeysList"
+              class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 3: CERTIFICAT DE RÉUSSITE -->
+    <div
+      id="certificateModal"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="absolute inset-0 bg-slate-950/90 backdrop-blur-md no-print"
+        onclick="closeCertificateModal()"
+      ></div>
+      <div
+        class="relative bg-slate-900 border-2 border-amber-500/60 rounded-2xl max-w-2xl w-full p-6 sm:p-10 text-center space-y-6 shadow-2xl z-10 animate-card"
+      >
+        <div class="flex justify-center">
+          <img
+            src="logo1.png.webp"
+            alt="CampusAcadémie"
+            class="w-16 h-16 rounded-2xl border border-amber-500/40 shadow-lg"
+          />
+        </div>
+        <div class="space-y-1">
+          <span class="text-xs font-bold uppercase tracking-[0.25em] text-amber-400"
+            >CampusAcadémie Pro</span
+          >
+          <h3 class="text-2xl sm:text-3xl font-black text-white">
+            Attestation de Réussite
+          </h3>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300">
+          Ce certificat est décerné à
+        </p>
+        <div
+          id="certStudentName"
+          class="text-2xl sm:text-3xl font-extrabold text-amber-400 border-b border-slate-700 pb-3 max-w-md mx-auto"
+        >
+          Nom de l'Étudiant
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
+          Pour avoir validé avec succès l'ensemble des modules de formation disponibles sur la plateforme
+          <strong class="text-white">CampusAcadémie</strong>.
+        </p>
+        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-slate-800">
+          <span>Licence : <strong id="certLicenseCode" class="text-slate-200 font-mono">...</strong></span>
+          <span>Délivré le : <strong id="certDate" class="text-slate-200">...</strong></span>
+        </div>
+        <div class="flex justify-center gap-3 pt-2 no-print">
+          <button
+            onclick="window.print()"
+            class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-print"></i>
+            <span>Imprimer / Sauvegarder en PDF</span>
+          </button>
+          <button
+            onclick="closeCertificateModal()"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2.5 rounded-xl text-xs transition"
+          >
+            Fermer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer
+      class="border-t border-slate-800 py-6 text-center text-xs text-slate-500 bg-slate-950"
+    >
+      <p>
+        © 2026 CampusAcadémie — Tous droits réservés. Système de
+        protection anti-partage actif.
+      </p>
+    </footer>
+
+    <!-- SDK Firebase (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <script src="script.js"></script>
+  </body>
+</html>
