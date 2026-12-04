@@ -128,14 +128,35 @@ async function initDatabaseIfEmpty() {
 }
 
 function listenToStudentKey(code) {
-  if (studentKeyRef) studentKeyRef.off();
-  studentKeyRef = db.ref(`campus_keys/${code}`);
+  const cleanCode = String(code || "")
+    .trim()
+    .toUpperCase();
+  if (!cleanCode) return;
+
+  if (studentKeyRef) {
+    studentKeyRef.off();
+    studentKeyRef = null;
+  }
+
+  studentKeyRef = db.ref(`campus_keys/${cleanCode}`);
   studentKeyRef.on("value", (snapshot) => {
     const keyInfo = snapshot.val();
     if (!keyInfo) return;
 
     if (!keyInfo.active) {
       showToast("Votre accès a été suspendu par l'administrateur.", "error");
+      logout();
+      return;
+    }
+
+    const currentUser = JSON.parse(localStorage.getItem("campus_current_user"));
+    if (
+      currentUser &&
+      !currentUser.isAdmin &&
+      keyInfo.boundDeviceId &&
+      keyInfo.boundDeviceId !== currentUser.deviceId
+    ) {
+      showToast("Session fermée : clé associée à un autre appareil.", "error");
       logout();
       return;
     }
@@ -155,7 +176,27 @@ function toggleAdminLoginForm() {
   if (err) err.classList.add("hidden");
   if (form) form.classList.toggle("hidden");
 }
+function getOrCreateDeviceId() {
+  let deviceId = localStorage.getItem("campus_device_id");
+  if (!deviceId) {
+    deviceId =
+      "dev_" +
+      Date.now().toString(36) +
+      "_" +
+      Math.random().toString(36).substring(2, 10);
+    localStorage.setItem("campus_device_id", deviceId);
+  }
+  return deviceId;
+}
 
+function generateSessionToken() {
+  return (
+    "sess_" +
+    Date.now().toString(36) +
+    "_" +
+    Math.random().toString(36).substring(2, 10)
+  );
+}
 async function handleAccessAuth(event) {
   event.preventDefault();
   const input = document.getElementById("accessCodeInput");
@@ -191,11 +232,39 @@ async function handleAccessAuth(event) {
       showToast("Clé d'accès refusée.", "error");
       return;
     }
+    // Vérification anti-double utilisation (1 clé = 1 appareil)
+    const deviceId = getOrCreateDeviceId();
+    if (
+      !keyInfo.isAdmin &&
+      keyInfo.boundDeviceId &&
+      keyInfo.boundDeviceId !== deviceId
+    ) {
+      if (errorEl) {
+        errorEl.querySelector("span").textContent =
+          "Cette clé est déjà liée à un autre appareil ! Contactez l'administrateur.";
+        errorEl.classList.remove("hidden");
+      }
+      showToast("Clé déjà utilisée sur un autre appareil.", "error");
+      return;
+    }
+
+    const sessionToken = generateSessionToken();
+
+    // Enregistrer l'appareil et la session active dans Firebase
+    if (!keyInfo.isAdmin) {
+      await db.ref(`campus_keys/${code}`).update({
+        boundDeviceId: deviceId,
+        activeSessionToken: sessionToken,
+        lastLoginAt: new Date().toISOString(),
+      });
+    }
 
     const sessionUser = {
       code,
       name: keyInfo.name || "Étudiant",
       isAdmin: Boolean(keyInfo.isAdmin),
+      deviceId,
+      sessionToken,
     };
 
     localStorage.setItem("campus_current_user", JSON.stringify(sessionUser));
@@ -340,12 +409,17 @@ async function logout() {
     studentKeyRef.off();
     studentKeyRef = null;
   }
+  if (commentsListenerRef) {
+    commentsListenerRef.off();
+    commentsListenerRef = null;
+  }
   if (auth.currentUser) {
     await auth.signOut();
   }
   localStorage.removeItem("campus_current_user");
   completedCoursesMap = {};
   studentNotesMap = {};
+  activeCourseId = null;
   showToast("Vous avez été déconnecté.", "info");
   checkAuthSession();
 }
@@ -549,6 +623,10 @@ function openCourseViewer(courseId) {
   if (noteInput) {
     noteInput.value = studentNotesMap[activeCourseId] || "";
   }
+  const localBackupKey = `campus_note_backup_${userCode}_${activeCourseId}`;
+  if (noteInput && !noteInput.value) {
+    noteInput.value = localStorage.getItem(localBackupKey) || "";
+  }
   if (noteStatus) {
     noteStatus.textContent = "Synchronisé avec votre clé";
   }
@@ -614,7 +692,26 @@ function openCourseViewer(courseId) {
 
   document.getElementById("courseViewerModal").classList.remove("hidden");
 }
+function updateNextCourseButton(currentId) {
+  const btn = document.getElementById("nextCourseBtn");
+  if (!btn) return;
+  const idx = cachedCourses.findIndex(
+    (c) => String(c.id) === String(currentId),
+  );
+  const hasNext = idx !== -1 && idx < cachedCourses.length - 1;
+  btn.classList.toggle("hidden", !hasNext);
+  btn.classList.toggle("flex", hasNext);
+}
 
+function openNextCourse() {
+  if (!activeCourseId) return;
+  const idx = cachedCourses.findIndex(
+    (c) => String(c.id) === String(activeCourseId),
+  );
+  if (idx !== -1 && idx < cachedCourses.length - 1) {
+    openCourseViewer(cachedCourses[idx + 1].id);
+  }
+}
 async function saveStudentNote() {
   if (!activeCourseId) return;
   const currentUser = JSON.parse(localStorage.getItem("campus_current_user"));
@@ -629,18 +726,41 @@ async function saveStudentNote() {
   const noteInput = document.getElementById("studentPersonalNote");
   const noteStatus = document.getElementById("noteSaveStatus");
   const text = noteInput ? noteInput.value.trim() : "";
+  const localBackupKey = `campus_note_backup_${currentUser.code}_${activeCourseId}`;
 
-  const noteRef = db.ref(
-    `campus_keys/${currentUser.code}/notes/${activeCourseId}`,
-  );
-  if (text) {
-    await noteRef.set(text);
-  } else {
-    await noteRef.remove();
+  try {
+    if (text) {
+      localStorage.setItem(localBackupKey, text);
+      studentNotesMap[activeCourseId] = text;
+    } else {
+      localStorage.removeItem(localBackupKey);
+      delete studentNotesMap[activeCourseId];
+    }
+
+    const noteRef = db.ref(
+      `campus_keys/${currentUser.code}/notes/${activeCourseId}`,
+    );
+    if (text) {
+      await noteRef.set(text);
+    } else {
+      await noteRef.remove();
+    }
+
+    if (noteStatus) {
+      noteStatus.textContent = "Note enregistrée !";
+    }
+    loadCourses();
+    showToast("Note personnelle sauvegardée.", "success");
+  } catch (err) {
+    console.error("Erreur sauvegarde note :", err);
+    if (noteStatus) {
+      noteStatus.textContent = "Sauvé localement (synchro à vérifier)";
+    }
+    showToast(
+      "Note gardée sur cet appareil, mais la synchro en ligne a échoué.",
+      "error",
+    );
   }
-
-  if (noteStatus) noteStatus.textContent = "Note enregistrée !";
-  showToast("Note personnelle sauvegardée.", "success");
 }
 
 function closeCourseViewer() {
@@ -681,7 +801,7 @@ function listenToCourseComments(courseId) {
       const deleteBtn = isAdmin
         ? `<button type="button" onclick="deleteComment('${courseId}', '${c.id}')" class="text-slate-500 hover:text-red-400 text-[10px] ml-2" title="Supprimer"><i class="fa-solid fa-trash"></i></button>`
         : "";
-
+      const totalCourses = cachedCourses.length;
       listContainer.innerHTML += `
         <div class="bg-slate-800/70 border ${c.isAdmin ? "border-amber-500/30" : "border-slate-700/60"} rounded-xl p-3 space-y-1">
           <div class="flex items-center justify-between">
@@ -855,6 +975,15 @@ async function toggleKeyStatus(code) {
     );
   }
 }
+async function resetKeyDevice(code) {
+  if (cachedKeys[code] && !cachedKeys[code].isAdmin) {
+    await db.ref(`campus_keys/${code}`).update({
+      boundDeviceId: null,
+      activeSessionToken: null,
+    });
+    showToast(`Appareil délié pour la clé ${code}.`, "success");
+  }
+}
 
 async function deleteKey(code) {
   if (cachedKeys[code] && !cachedKeys[code].isAdmin) {
@@ -862,40 +991,58 @@ async function deleteKey(code) {
     showToast(`Clé ${code} supprimée.`, "info");
   }
 }
+function copyWhatsAppInvite(code, studentName) {
+  const portalUrl = "https://campus-academie.vercel.app";
+  const message =
+    `Bonjour ${studentName} ! Voici votre accès à CampusAcadémie :\n` +
+    `• Lien : ${portalUrl}\n` +
+    `• Clé d'accès : ${code}\n` +
+    `Gardez cette clé personnelle et bon apprentissage !`;
 
+  navigator.clipboard.writeText(message);
+  showToast(`Message WhatsApp copié pour ${studentName}.`, "success");
+}
 function renderAdminKeysList() {
   const listContainer = document.getElementById("adminKeysList");
   const statEl = document.getElementById("adminTotalKeysStat");
   const entries = Object.entries(cachedKeys);
+  const totalCourses = cachedCourses.length;
   if (statEl) statEl.textContent = entries.length;
   if (!listContainer) return;
-
   listContainer.innerHTML = "";
   entries.forEach(([code, info]) => {
     const completedCount = info.completedCourses
       ? Object.keys(info.completedCourses).length
       : 0;
+    const pct =
+      totalCourses > 0 ? Math.round((completedCount / totalCourses) * 100) : 0;
     const statusBadge = info.active
       ? `<span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">Active</span>`
       : `<span class="text-[10px] bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded-full">Suspendue</span>`;
 
     listContainer.innerHTML += `
-      <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700/70 rounded-xl px-3 py-2 text-xs">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-mono font-bold text-slate-200">${code}</span>
+      <div class="flex items-center justify-between gap-2 bg-slate-800/80 border border-slate-700/70 rounded-xl px-3 py-2 text-xs">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-mono font-bold text-slate-200">${escapeHtml(code)}</span>
             ${statusBadge}
           </div>
-          <span class="text-[10px] text-slate-400">${info.name} • ${completedCount} module(s) terminé(s)</span>
+          <span class="text-[10px] text-slate-400 block truncate">${escapeHtml(info.name || "")} • ${completedCount}/${totalCourses} (${pct}%)</span>
         </div>
-        <div class="flex items-center gap-1">
-          <button type="button" onclick="copyStudentKey('${code}')" class="text-slate-400 hover:text-sky-400 p-1.5 transition" title="Copier la clé">
+        <div class="flex items-center gap-1 shrink-0">
+        <button type="button" onclick="resetKeyDevice('${escapeHtml(code)}')" class="text-slate-400 hover:text-purple-400 p-1.5 transition" title="${info.boundDeviceId ? "Appareil lié — Cliquer pour réinitialiser" : "Aucun appareil lié"}">
+            <i class="fa-solid ${info.boundDeviceId ? "fa-mobile-screen-button text-purple-400" : "fa-link-slash"}"></i>
+          </button>
+          <button type="button" onclick="copyWhatsAppInvite('${escapeHtml(code)}', '${escapeHtml(info.name || "Étudiant")}')" class="text-slate-400 hover:text-emerald-400 p-1.5 transition" title="Copier le message WhatsApp">
+            <i class="fa-brands fa-whatsapp"></i>
+          </button>
+          <button type="button" onclick="copyStudentKey('${escapeHtml(code)}')" class="text-slate-400 hover:text-sky-400 p-1.5 transition" title="Copier la clé">
             <i class="fa-solid fa-copy"></i>
           </button>
-          <button type="button" onclick="toggleKeyStatus('${code}')" class="text-slate-400 hover:text-amber-400 p-1.5 transition" title="Activer/Suspendre">
+          <button type="button" onclick="toggleKeyStatus('${escapeHtml(code)}')" class="text-slate-400 hover:text-amber-400 p-1.5 transition" title="Activer/Suspendre">
             <i class="fa-solid ${info.active ? "fa-ban" : "fa-check"}"></i>
           </button>
-          <button type="button" onclick="deleteKey('${code}')" class="text-slate-400 hover:text-red-400 p-1.5 transition" title="Supprimer">
+          <button type="button" onclick="deleteKey('${escapeHtml(code)}')" class="text-slate-400 hover:text-red-400 p-1.5 transition" title="Supprimer">
             <i class="fa-solid fa-trash"></i>
           </button>
         </div>

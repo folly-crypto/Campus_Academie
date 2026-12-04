@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CampusAcadémie — Espace Formation Privé</title>
+    <meta
+      name="description"
+      content="CampusAcadémie : espace de formation privé et structuré pour apprendre le développement web, suivre sa progression et obtenir son certificat."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="CampusAcadémie — Espace Formation Privé"
+    />
+    <meta
+      property="og:description"
+      content="Cours vidéo ciblés, fiches PDF, carnet de notes personnel et certificat de réussite."
+    />
+    <meta property="og:image" content="logo1.png.webp" />
+    <meta property="og:url" content="https://campus-academie.vercel.app" />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="icon" type="image/png" href="logo1.png.webp" />
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -300,11 +315,14 @@
           class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl"
         >
           <div class="space-y-2 text-center md:text-left">
-            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+            <div
+              class="flex flex-wrap items-center justify-center md:justify-start gap-2"
+            >
               <span
                 class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold"
               >
-                <i class="fa-solid fa-shield-halved"></i> Licence Active & Protégée
+                <i class="fa-solid fa-shield-halved"></i> Licence Active &
+                Protégée
               </span>
               <span
                 id="studentRankBadge"
@@ -314,10 +332,15 @@
               </span>
             </div>
             <h2 class="text-2xl sm:text-3xl font-black text-white">
-              Prêt à maîtriser le code, <span id="welcomeStudentFirstName" class="text-amber-400">Étudiant</span> ?
+              Prêt à maîtriser le code,
+              <span id="welcomeStudentFirstName" class="text-amber-400"
+                >Étudiant</span
+              >
+              ?
             </h2>
             <p class="text-slate-400 text-sm max-w-xl">
-              Accédez à l'ensemble de vos ressources vidéo, fiches PDF, carnet de notes personnel et débloquez votre attestation.
+              Accédez à l'ensemble de vos ressources vidéo, fiches PDF, carnet
+              de notes personnel et débloquez votre attestation.
             </p>
           </div>
           <div
@@ -343,7 +366,9 @@
         <div
           class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4"
         >
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
             <div class="flex items-center gap-2">
               <span
                 class="text-xs font-bold text-slate-300 flex items-center gap-2"
@@ -552,6 +577,15 @@
                 <i class="fa-regular fa-circle-check"></i>
                 <span>Marquer ce module comme terminé</span>
               </button>
+              <button
+                type="button"
+                id="nextCourseBtn"
+                onclick="openNextCourse()"
+                class="hidden w-full py-2 px-4 rounded-xl text-xs font-bold border transition items-center justify-center gap-2 bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500 hover:text-slate-950"
+              >
+                <span>Module suivant</span>
+                <i class="fa-solid fa-forward-step"></i>
+              </button>
             </div>
 
             <!-- NOUVEAU : Carnet de Notes Personnel Synchronisé -->
@@ -563,7 +597,9 @@
                   <i class="fa-solid fa-pen-to-square text-amber-500"></i>
                   Mes Notes Personnelles (Privées)
                 </h4>
-                <span id="noteSaveStatus" class="text-[10px] text-slate-500 italic"
+                <span
+                  id="noteSaveStatus"
+                  class="text-[10px] text-slate-500 italic"
                   >Synchronisé avec votre clé</span
                 >
               </div>
@@ -650,12 +686,24 @@
         <!-- Compteurs rapides Admin -->
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-            <span class="text-[10px] text-slate-400 uppercase block">Formations</span>
-            <span id="adminTotalCoursesStat" class="text-lg font-black text-amber-400">0</span>
+            <span class="text-[10px] text-slate-400 uppercase block"
+              >Formations</span
+            >
+            <span
+              id="adminTotalCoursesStat"
+              class="text-lg font-black text-amber-400"
+              >0</span
+            >
           </div>
           <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-            <span class="text-[10px] text-slate-400 uppercase block">Clés Étudiantes</span>
-            <span id="adminTotalKeysStat" class="text-lg font-black text-emerald-400">0</span>
+            <span class="text-[10px] text-slate-400 uppercase block"
+              >Clés Étudiantes</span
+            >
+            <span
+              id="adminTotalKeysStat"
+              class="text-lg font-black text-emerald-400"
+              >0</span
+            >
           </div>
         </div>
 
@@ -756,7 +804,9 @@
           </form>
 
           <div class="pt-4 border-t border-slate-800 space-y-2">
-            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+            <h4
+              class="text-xs font-bold text-slate-300 uppercase tracking-wider"
+            >
               Cours publiés
             </h4>
             <div
@@ -816,7 +866,9 @@
           </form>
 
           <div class="pt-4 border-t border-slate-800 space-y-2">
-            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+            <h4
+              class="text-xs font-bold text-slate-300 uppercase tracking-wider"
+            >
               Clés d'accès enregistrées
             </h4>
             <div
@@ -848,7 +900,8 @@
           />
         </div>
         <div class="space-y-1">
-          <span class="text-xs font-bold uppercase tracking-[0.25em] text-amber-400"
+          <span
+            class="text-xs font-bold uppercase tracking-[0.25em] text-amber-400"
             >CampusAcadémie Pro</span
           >
           <h3 class="text-2xl sm:text-3xl font-black text-white">
@@ -864,13 +917,26 @@
         >
           Nom de l'Étudiant
         </div>
-        <p class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
-          Pour avoir validé avec succès l'ensemble des modules de formation disponibles sur la plateforme
+        <p
+          class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed"
+        >
+          Pour avoir validé avec succès l'ensemble des modules de formation
+          disponibles sur la plateforme
           <strong class="text-white">CampusAcadémie</strong>.
         </p>
-        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-slate-800">
-          <span>Licence : <strong id="certLicenseCode" class="text-slate-200 font-mono">...</strong></span>
-          <span>Délivré le : <strong id="certDate" class="text-slate-200">...</strong></span>
+        <div
+          class="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-slate-800"
+        >
+          <span
+            >Licence :
+            <strong id="certLicenseCode" class="text-slate-200 font-mono"
+              >...</strong
+            ></span
+          >
+          <span
+            >Délivré le :
+            <strong id="certDate" class="text-slate-200">...</strong></span
+          >
         </div>
         <div class="flex justify-center gap-3 pt-2 no-print">
           <button
@@ -895,8 +961,8 @@
       class="border-t border-slate-800 py-6 text-center text-xs text-slate-500 bg-slate-950"
     >
       <p>
-        © 2026 CampusAcadémie — Tous droits réservés. Système de
-        protection anti-partage actif.
+        © 2026 CampusAcadémie — Tous droits réservés. Système de protection
+        anti-partage actif.
       </p>
     </footer>
 
